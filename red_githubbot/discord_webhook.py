@@ -327,6 +327,11 @@ async def on_issues_closed(event: sansio.Event, *, webhook: Webhook) -> None:
     """This event is suppressed because we handle it in `issues.status_changed` instead."""
 
 
+@_gh_router.register("issues", action="reopened")
+async def on_issues_reopened(event: sansio.Event, *, webhook: Webhook) -> None:
+    """This event is suppressed because we handle it in `issues.status_changed` instead."""
+
+
 @_gh_router.register("issues", action="status_changed")
 async def on_issues_status_changed(event: sansio.Event, *, webhook: Webhook) -> None:
     issue_data = event.data["issue"]
