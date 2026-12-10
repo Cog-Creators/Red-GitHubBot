@@ -351,6 +351,7 @@ async def on_issues_status_changed(event: sansio.Event, *, webhook: Webhook) -> 
         f" {issue_data['title']}",
         256,
     )
+    embed.url = issue_data["html_url"]
     embed.add_field(name="Status", value=new_status)
     await webhook.send(embed=embed)
 
