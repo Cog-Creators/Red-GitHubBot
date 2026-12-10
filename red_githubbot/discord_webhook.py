@@ -322,6 +322,34 @@ def render_gfm_to_discord_components(
     yield from renderer.iter_ui_items(tokens, state)
 
 
+@_gh_router.register("issues", action="closed")
+async def on_issues_closed(event: sansio.Event, *, webhook: Webhook) -> None:
+    """This event is suppressed because we handle it in `issues.status_changed` instead."""
+
+
+@_gh_router.register("issues", action="status_changed")
+async def on_issues_status_changed(event: sansio.Event, *, webhook: Webhook) -> None:
+    issue_data = event.data["issue"]
+    changes = event.data["changes"]
+    state_changed = "state" in changes
+    new_status = issue_data.get("status", {}).get("name", "Open")
+
+    embed = generate_basic_event_embed(event)
+    if not state_changed:
+        state_change_description = "status changed"
+    elif issue_data["state"] == "open":
+        state_change_description = "reopened"
+    else:
+        state_change_description = "closed"
+    embed.title = shorten_to(
+        f"{embed.title}Issue {state_change_description}: #{issue_data['number']}:"
+        f" {issue_data['title']}",
+        256,
+    )
+    embed.add_field(name="Status", value=new_status)
+    await webhook.send(embed=embed)
+
+
 @_gh_router.register("pull_request", action="opened")
 async def on_pull_request_opened(event: sansio.Event, *, webhook: Webhook) -> None:
     if utils.FEATURE_FLAGS.render_prs_with_components:
