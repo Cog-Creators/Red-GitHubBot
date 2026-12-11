@@ -37,3 +37,9 @@ kill_timeout = 5
     timeout = "2s"
     grace_period = "1s"
     restart_limit = 0
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
+  cpus = 1
+  cpu_kind = "shared"
