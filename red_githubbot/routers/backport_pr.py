@@ -19,6 +19,7 @@ CHERRY_PICKER_CONFIG = {
     "fix_commit_msg": False,
     "default_branch": "V3/develop",
     "require_version_in_branch_name": False,
+    "draft_pr": False,
 }
 
 
