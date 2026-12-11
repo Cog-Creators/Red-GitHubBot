@@ -160,7 +160,7 @@ async def backport_task(
             summary = (
                 f"Sorry, @{sender}, I'm having trouble communicating with GitHub.\n"
                 f"Please retry by removing and re-adding the **Needs Backport To {branch}** label."
-                "If this issue persist, please report this to Red-GitHubBot's issue tracker"
+                " If this issue persist, please report this to Red-GitHubBot's issue tracker"
                 " and backport using [cherry_picker](https://pypi.org/project/cherry-picker/)"
                 " on command line.\n"
                 "```\n"
@@ -176,7 +176,7 @@ async def backport_task(
             summary = (
                 f"Sorry, @{sender}, I'm having trouble backporting this to `{branch}`.\n"
                 f"Please retry by removing and re-adding the **Needs Backport To {branch}** label."
-                "If this issue persist, please report this to Red-GitHubBot's issue tracker"
+                " If this issue persist, please report this to Red-GitHubBot's issue tracker"
                 " and backport using [cherry_picker](https://pypi.org/project/cherry-picker/)"
                 " on command line.\n"
                 "```\n"
