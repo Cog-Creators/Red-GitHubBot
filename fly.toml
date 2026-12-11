@@ -7,6 +7,7 @@ app = "red-githubbot"
 primary_region = "sjc"
 kill_signal = "SIGINT"
 kill_timeout = 5
+swap_size_mb = 512
 
 [experimental]
   auto_rollback = true
