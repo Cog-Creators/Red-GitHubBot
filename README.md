@@ -167,6 +167,13 @@ Doesn't seem like much? Don't worry, we're still working on more!
         flyctl secrets set GH_AUTH=...
         ```
 
+    - Scale up the number of machines
+
+        ```
+        flyctl scale count 0
+        flyctl scale count 1 --region sjc,iad
+        ```
+
     - Deploy the application
 1. Add a webhook to the GitHub App.
     - Use `https://{app_name}.herokuapp.com/webhook` as Webhook URL
