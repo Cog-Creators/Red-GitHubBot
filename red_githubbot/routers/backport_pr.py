@@ -85,7 +85,8 @@ async def backport_pr(event: sansio.Event) -> None:
         )
 
         sorted_branches = sorted(
-            branches, key=functools.partial(cherry_picker.version_sort_key, CHERRY_PICKER_CONFIG)
+            branches,
+            key=functools.partial(cherry_picker.compute_version_sort_key, CHERRY_PICKER_CONFIG),
         )
 
         for branch in sorted_branches:
