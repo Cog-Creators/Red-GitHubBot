@@ -156,7 +156,7 @@ async def backport_task(
                 title="Failed to backport due to a conflict.", summary=summary
             )
             await utils.leave_comment(gh, pr_number, summary)
-        except cherry_picker.GitHubException:
+        except cherry_picker.GitHubException as exc:
             summary = (
                 f"Sorry, @{sender}, I'm having trouble communicating with GitHub.\n"
                 f"Please retry by removing and re-adding the **Needs Backport To {branch}** label."
@@ -172,6 +172,9 @@ async def backport_task(
                 title="Failed to backport due to GitHub issue.", summary=summary
             )
             await utils.leave_comment(gh, pr_number, summary)
+            log.warning(
+                "cherry-picker run into trouble while communicating with GitHub", exc_info=exc
+            )
         except Exception:
             summary = (
                 f"Sorry, @{sender}, I'm having trouble backporting this to `{branch}`.\n"
