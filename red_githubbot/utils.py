@@ -81,6 +81,11 @@ async def on_startup(app: web.Application) -> None:
     machine_gh = GitHubAPI(
         f"{MACHINE_USERNAME} (Machine account)", oauth_token=os.environ.get("GH_AUTH")
     )
+    # The data from this request is not really essential but we want to make *some* request with
+    # this token every once in a while to prevent it from auto-expiring after year of no use:
+    # https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#personal-access-tokens-classic
+    user_data = await machine_gh.getitem("/user")
+    log.info("Logged in as %s machine account", user_data["login"])
 
 
 class GitHubAPI(gh_aiohttp.GitHubAPI):
