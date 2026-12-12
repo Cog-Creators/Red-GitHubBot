@@ -341,6 +341,8 @@ async def on_issues_status_changed(event: sansio.Event, *, webhook: Webhook) -> 
 
     embed = generate_basic_event_embed(event)
     if not state_changed:
+        if changes.get("status", {}).get("from") is None:
+            return
         state_change_description = "status changed"
     elif issue_data["state"] == "open":
         state_change_description = "reopened"
