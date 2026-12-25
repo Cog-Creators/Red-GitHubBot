@@ -335,6 +335,8 @@ async def on_issues_reopened(event: sansio.Event, *, webhook: Webhook) -> None:
 @_gh_router.register("issues", action="status_changed")
 async def on_issues_status_changed(event: sansio.Event, *, webhook: Webhook) -> None:
     issue_data = event.data["issue"]
+    if issue_data["created_at"] == issue_data["updated_at"]:
+        return
     changes = event.data["changes"]
     state_changed = "state" in changes
     new_status = issue_data.get("status", {}).get("name", "Open")
