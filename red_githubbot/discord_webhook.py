@@ -330,7 +330,7 @@ GET_ISSUE_DUPLICATE_OF_QUERY = utils.minify_graphql_call(
         $issue_number: Int!
     ) {
         repository(owner: $repo_owner, name: $repo_name) {
-            issue(number: $pr_number) {
+            issue(number: $issue_number) {
                 duplicateOf {
                     number
                     title
