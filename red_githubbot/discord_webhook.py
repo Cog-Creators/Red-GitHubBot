@@ -322,6 +322,27 @@ def render_gfm_to_discord_components(
     yield from renderer.iter_ui_items(tokens, state)
 
 
+GET_ISSUE_DUPLICATE_OF_QUERY = utils.minify_graphql_call(
+    """
+    query getIssueDuplicateOf(
+        $repo_owner: String!
+        $repo_name: String!
+        $issue_number: Int!
+    ) {
+        repository(owner: $repo_owner, name: $repo_name) {
+            issue(number: $pr_number) {
+                duplicateOf {
+                    number
+                    title
+                    url
+                }
+            }
+        }
+    }
+    """
+)
+
+
 @_gh_router.register("issues", action="closed")
 async def on_issues_closed(event: sansio.Event, *, webhook: Webhook) -> None:
     """This event is suppressed because we handle it in `issues.status_changed` instead."""
@@ -334,6 +355,7 @@ async def on_issues_reopened(event: sansio.Event, *, webhook: Webhook) -> None:
 
 @_gh_router.register("issues", action="status_changed")
 async def on_issues_status_changed(event: sansio.Event, *, webhook: Webhook) -> None:
+    repo_data = event.data["repository"]
     issue_data = event.data["issue"]
     if issue_data["created_at"] == issue_data["updated_at"]:
         return
@@ -356,7 +378,26 @@ async def on_issues_status_changed(event: sansio.Event, *, webhook: Webhook) -> 
         256,
     )
     embed.url = issue_data["html_url"]
-    embed.add_field(name="Status", value=new_status)
+    duplicate_ref = None
+    if new_status == "Duplicate":
+        duplicate_data = await utils.machine_gh.graphql(
+            GET_ISSUE_DUPLICATE_OF_QUERY,
+            repo_owner=repo_data["owner"]["login"],
+            repo_name=repo_data["name"],
+            issue_number=issue_data["number"],
+        )
+        duplicate_ref = duplicate_data["repository"]["issue"]["duplicateOf"]
+
+    if duplicate_ref is not None:
+        embed.add_field(
+            name="Duplicate of",
+            value=shorten_to(
+                f"[#{duplicate_ref['number']}]({duplicate_ref['url']}): {duplicate_ref['title']}",
+                1024,
+            ),
+        )
+    else:
+        embed.add_field(name="Status", value=new_status)
     await webhook.send(embed=embed)
 
 
